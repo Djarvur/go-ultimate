@@ -75,14 +75,24 @@ Invoke via OpenCode's skill tool; the `SKILL.md` documents `<skill-dir>` resolut
 
 ### ZCode
 
-ZCode reads Claude-format marketplaces and plugin manifests. Either install through the marketplace:
+ZCode reads Claude-format marketplaces and plugin manifests, and scans two skill directories of its own: `.zcode/skills/` and `.agents/skills/`, under `~` for the user and under the project for that project alone. Either install through the marketplace:
 
 ```bash
 zcode plugins marketplace add Djarvur/cc-mplace
 zcode plugins install go-ultimate
 ```
 
-or copy/symlink the skill directories into `~/.zcode/skills/`.
+which is user scope: the plugin is enabled in every project. Or copy/symlink the skill directories into `~/.zcode/skills/` or `~/.agents/skills/`, or, for one project alone, into `<project>/.agents/skills/`:
+
+```bash
+src="$(mktemp -d)"
+git clone --depth 1 https://github.com/Djarvur/go-ultimate.git "$src"
+mkdir -p .agents/skills
+cp -R "$src/skills/"* .agents/skills/
+rm -rf "$src"
+```
+
+`zcode plugins install go-ultimate -s project` does not make it project-scoped: the plugin is installed and enabled at user scope all the same (ZCode CLI 0.18.4). The desktop app alone does not put a `zcode` command on `PATH`.
 
 ### Hermes Agent
 
